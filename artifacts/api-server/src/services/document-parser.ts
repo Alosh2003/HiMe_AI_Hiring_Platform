@@ -31,11 +31,6 @@ async function parseDocx(buffer: Buffer): Promise<string> {
   }
 }
 
-async function parseDoc(buffer: Buffer): Promise<string> {
-  // .doc files are harder to parse — try as text or return empty
-  return "";
-}
-
 export async function parseDocument(
   buffer: Buffer,
   mimeType: string,
@@ -45,8 +40,6 @@ export async function parseDocument(
       return parsePdf(buffer);
     case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
       return parseDocx(buffer);
-    case "application/msword":
-      return parseDoc(buffer);
     case "text/plain":
     case "text/markdown":
       return buffer.toString("utf-8");
