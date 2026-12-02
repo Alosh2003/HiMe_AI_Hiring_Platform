@@ -1,7 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm --filter @workspace/hime-ai run build",
-  "outputDirectory": "artifacts/hime-ai/dist/public",
   "framework": "vite",
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "buildCommand": "pnpm --filter @workspace/api-server run build && pnpm --filter @workspace/hime-ai run build",
+  "outputDirectory": "artifacts/hime-ai/dist/public",
+  "functions": {
+    "api/**/*.mjs": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/" }
+  ]
 }

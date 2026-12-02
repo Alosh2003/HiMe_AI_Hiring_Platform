@@ -1,0 +1,14 @@
+# Local secrets must never ship with a deployment. Vercel injects the real
+# values as environment variables at build and runtime.
+.env
+.env.local
+.env.*
+!.env.example
+
+# Build artifacts and uploads stay out of the upload bundle.
+node_modules
+.git
+artifacts/hime-ai/dist
+artifacts/api-server/dist
+artifacts/api-server/uploads
+uploads

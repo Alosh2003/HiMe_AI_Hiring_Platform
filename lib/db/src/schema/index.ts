@@ -10,3 +10,4 @@ export * from "./auth-tokens";
 export * from "./email-outbox";
 export * from "./notifications";
 export * from "./rate-limits";
+export * from "./files";

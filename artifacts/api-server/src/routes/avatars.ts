@@ -1,10 +1,9 @@
 import { Router, type IRouter } from "express";
-import { promises as fs } from "fs";
 import path from "path";
 import { like } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { usersTable, candidatesTable } from "@workspace/db/schema";
-import { UPLOAD_DIR } from "../services/file-storage";
+import { getFile } from "../services/file-storage";
 
 const router: IRouter = Router();
 
@@ -59,15 +58,10 @@ router.get("/:name", async (req, res) => {
     }
   }
 
-  const filePath = path.join(UPLOAD_DIR, fileName);
-  // Belt and braces: the resolved path must stay inside the upload dir.
-  if (path.relative(UPLOAD_DIR, filePath).startsWith("..")) {
-    res.status(404).json({ error: "File not found" });
-    return;
-  }
-
   try {
-    const data = await fs.readFile(filePath);
+    // Storage is local disk in development and Postgres on Vercel; the
+    // ownership checks above are what make a file servable, not its location.
+    const data = await getFile(fileName);
     res.setHeader("Content-Type", contentType);
     res.setHeader("Content-Length", data.length);
     // Inline display; never let the browser sniff the type.

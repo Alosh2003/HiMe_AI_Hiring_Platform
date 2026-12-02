@@ -125,7 +125,14 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
 }
 
 function hasApi(): boolean {
-  return !!(import.meta.env.VITE_API_BASE_URL || localStorage.getItem('hime_ai_token'));
+  // A production build is wired to a real API (same origin unless
+  // VITE_API_BASE_URL says otherwise). Falling back to invented jobs there
+  // would be exactly the silent-demo behaviour the banner exists to prevent.
+  return !!(
+    import.meta.env.VITE_API_BASE_URL ||
+    import.meta.env.PROD ||
+    localStorage.getItem('hime_ai_token')
+  );
 }
 
 // ─── Auth ──────────────────────────────────────────────────────────────────

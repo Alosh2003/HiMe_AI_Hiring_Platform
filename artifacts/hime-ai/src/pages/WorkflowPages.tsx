@@ -9,6 +9,18 @@ import { WorkflowGuide } from '@/components/workflow-guide';
 import * as demoApi from '@/services/api/demo-api';
 import { useDemo } from '@/hooks/use-demo';
 
+/**
+ * A CV is opened by the browser as a plain link, so the JWT has to ride along
+ * as a query parameter — an <a> tag cannot set an Authorization header. The
+ * API accepts the token on the files route only, and checks that the caller
+ * is the owner, an admin, or the company the application was sent to.
+ */
+function withFileToken(src: string): string {
+  const token = localStorage.getItem('hime_ai_token');
+  if (!token) return src;
+  return `${src}${src.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+}
+
 export function CandidateReviewPage() {
   const { jobId, candidateId } = useParams<{ jobId: string; candidateId: string }>();
   const { data, loading, error, reload } = useDemo(() => demoApi.candidates(jobId || 'j-1'), [jobId]);
@@ -46,7 +58,7 @@ export function CandidateReviewPage() {
         <Card data-testid="card-application-details"><CardHeader><CardTitle className="flex items-center justify-between text-base">تفاصيل التقديم<span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${candidate.applicationMode === 'detailed' ? 'bg-accent/15 text-accent-foreground' : 'bg-primary/10 text-primary'}`} data-testid="chip-application-mode">{candidate.applicationMode === 'detailed' ? 'نموذج مفصّل' : 'تقديم سريع'}</span></CardTitle></CardHeader><CardContent className="space-y-4 text-xs">
           <p className="text-muted-foreground">{candidate.applicationMode === 'detailed' ? 'عبّئ المرشح نموذج التقديم الذي بنيتَه لهذه الوظيفة.' : 'أُرسل التقديم بالسيرة الذاتية والملف المهني كما هما لحظة التقديم.'}</p>
           {candidate.applicationCvUrl && (
-            <a href={demoApi.fileSrc(candidate.applicationCvUrl) ?? candidate.applicationCvUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 font-bold text-primary" data-testid="link-application-cv"><UploadCloud className="h-4 w-4" />عرض السيرة المرفقة</a>
+            <a href={withFileToken(demoApi.fileSrc(candidate.applicationCvUrl) ?? candidate.applicationCvUrl)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 font-bold text-primary" data-testid="link-application-cv"><UploadCloud className="h-4 w-4" />عرض السيرة المرفقة</a>
           )}
           {candidate.applicationMode === 'detailed' && (job?.applicationForm?.length ?? 0) > 0 && (
             <ul className="space-y-3">

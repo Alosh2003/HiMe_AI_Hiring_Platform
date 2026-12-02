@@ -61,3 +61,4 @@ artifacts/api-server/uploads/
 uploads/
 *.pdf
 *.docx
+.env*

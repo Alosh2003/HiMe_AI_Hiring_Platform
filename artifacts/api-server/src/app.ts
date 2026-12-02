@@ -114,6 +114,9 @@ app.use("/api", router);
 
 // Serve uploaded files only through the ownership-checked route.
 // A bare express.static here would expose every CV to anyone with a URL.
+// /api/files is the canonical mount (it is the only path a Vercel function
+// receives); /files stays for URLs stored before the move.
+app.use("/api/files", filesRouter);
 app.use("/files", filesRouter);
 
 // 404 handler
