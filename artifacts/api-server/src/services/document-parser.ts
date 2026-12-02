@@ -7,6 +7,13 @@ import { pathToFileURL } from "node:url";
 // Dynamic import for pdf-parse (ESM/CJS compatibility)
 async function parsePdf(buffer: Buffer): Promise<string> {
   try {
+    // pdf.js loads its optional canvas backend by module name at runtime.
+    // Vercel's file tracer cannot see that dynamic require, so the serverless
+    // bundle shipped without it and pdf.js threw "DOMMatrix is not defined".
+    // A literal dynamic import here keeps the package (and its platform
+    // binary) inside the bundle; failure stays non-fatal because plain text
+    // extraction does not strictly need canvas.
+    await import("@napi-rs/canvas").catch(() => undefined);
     const pdfParseModule = await import("pdf-parse") as unknown as {
       PDFParse?: new (options: { data: Uint8Array }) => {
         getText: () => Promise<{ text: string }>;

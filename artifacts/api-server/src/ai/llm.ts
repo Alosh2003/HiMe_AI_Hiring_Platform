@@ -247,7 +247,12 @@ export function getLLMProvider(): string {
  * hosted provider is configured there is a single effective model.
  */
 export async function listOllamaModels(): Promise<string[]> {
-  if (LLM_PROVIDER !== "ollama") return [OLLAMA_MODEL];
+  // Only Ollama can serve several models at once. Hosted providers run the
+  // single configured model, so report that real name (not the Ollama
+  // default) — callers use these strings as the model label in results.
+  if (LLM_PROVIDER === "gemini") return [GEMINI_MODEL];
+  if (LLM_PROVIDER === "openai") return [OPENAI_MODEL];
+  if (LLM_PROVIDER !== "ollama") return [];
   const response = await fetch(`${OLLAMA_BASE_URL}/api/tags`);
   if (!response.ok) {
     throw new Error(`Ollama model list failed: ${response.status}`);
